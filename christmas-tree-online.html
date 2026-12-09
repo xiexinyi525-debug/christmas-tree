@@ -71,6 +71,26 @@
     padding:7px 16px; border-radius:999px; backdrop-filter:blur(8px); opacity:0; transition:opacity .6s;
   }
   #stage.show { opacity:1; }
+  /* 手写体祝福语 */
+  .mc {
+    position:fixed; left: clamp(16px, 3.6vw, 58px); top: clamp(10px, 2.4vh, 34px); z-index:15;
+    font-family: 'Snell Roundhand','Apple Chancery','Segoe Script','Brush Script MT','Lucida Handwriting',cursive;
+    font-size: clamp(28px, 5vw, 62px); font-weight:400; letter-spacing:.01em; line-height:1;
+    background: linear-gradient(100deg,#fff4fc 0%,#ffb9e8 26%,#ffffff 46%,#dcb0ff 64%,#ffd9f3 88%);
+    background-size:300% 100%;
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter: drop-shadow(0 0 22px rgba(255,130,215,.45)) drop-shadow(0 2px 8px rgba(0,0,0,.75));
+    animation: mcShimmer 8s linear infinite;
+    pointer-events:none; user-select:none; white-space:nowrap;
+  }
+  @keyframes mcShimmer { 0% { background-position:0% 50%; } 100% { background-position:300% 50%; } }
+  .mc-sub {
+    position:fixed; left: clamp(18px, 3.9vw, 62px); top: clamp(11px, 2.6vh, 36px); z-index:15;
+    margin-top: clamp(38px, 6.4vw, 78px);
+    font-size: clamp(10px, 1.15vw, 13px); letter-spacing:.42em; color:#f0c8e8;
+    text-shadow:0 0 14px rgba(255,120,210,.55), 0 1px 6px rgba(0,0,0,.9);
+    pointer-events:none; user-select:none; white-space:nowrap;
+  }
   #err {
     position:fixed; inset:0; z-index:40; display:none; align-items:center; justify-content:center;
     background:#05070f; color:#e9eefc; text-align:center; padding:28px; line-height:1.9; font-size:14px;
@@ -83,6 +103,8 @@
 <body>
 <div id="app"></div>
 <div id="vignette"></div>
+<div class="mc">Merry Christmas</div>
+<div class="mc-sub">闪亮圣诞 · 愿你今夜好梦</div>
 
 <div id="stage">✦ 粒子聚拢中…</div>
 
@@ -173,12 +195,12 @@ const TREE_BASE = 0.72;  // 树底部离地高度
 const BASE_R = 2.85;      // 底部半径
 const LAYERS = 16;        // 枝叶层数
 const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || innerWidth < 700;
-const N_SPARK = IS_MOBILE ? 7000 : 14000;   // 亮晶晶粒子数
-const N_BULB  = IS_MOBILE ? 320 : 520;      // 彩灯数
+const N_SPARK = IS_MOBILE ? 9000 : 20000;   // 亮晶晶粒子数
+const N_BULB  = IS_MOBILE ? 420 : 700;      // 彩灯数
 const FORM_TIME = 7.6;    // 成型用时(秒)
 const TRAVEL = 3.0;       // 单个粒子飞行时长(秒)
 
-const PALETTE = [0xffd76e, 0xfff4d6, 0xff5470, 0x3ee08f, 0x74d7ff, 0xff7ad9, 0xc98bff, 0xffa33e];
+const PALETTE = [0xffb0e8, 0xff7ad9, 0xd78bff, 0xffe0f6, 0xb98cff, 0xff9ec7, 0xe6c6ff, 0xffd2ec];
 
 /* ---------------------------- 渲染器 ---------------------------- */
 const app = $('#app');
@@ -283,8 +305,8 @@ void main(){
     band += curtain;
   }
   band *= smoothstep(0.0, 0.22, v) * smoothstep(1.0, 0.74, v);
-  vec3 col = mix(vec3(0.13, 0.95, 0.48), vec3(0.26, 0.46, 1.0), smoothstep(0.60, 1.0, v));
-  col = mix(col, vec3(0.70, 0.40, 1.0), smoothstep(0.40, 0.0, abs(v - 0.67)) * 0.5);
+  vec3 col = mix(vec3(0.85, 0.30, 0.95), vec3(0.30, 0.55, 1.0), smoothstep(0.60, 1.0, v));
+  col = mix(col, vec3(1.0, 0.35, 0.75), smoothstep(0.40, 0.0, abs(v - 0.67)) * 0.6);
   float a = clamp(band, 0.0, 1.0) * uIntensity * 0.45;
   if (a < 0.003) discard;
   gl_FragColor = vec4(col, a);
@@ -471,9 +493,9 @@ function makeGround() {
   const gc = document.createElement('canvas'); gc.width = gc.height = 256;
   const gx = gc.getContext('2d');
   const gg = gx.createRadialGradient(128, 128, 0, 128, 128, 128);
-  gg.addColorStop(0, 'rgba(255,214,150,.85)');
-  gg.addColorStop(0.35, 'rgba(255,180,110,.28)');
-  gg.addColorStop(1, 'rgba(255,160,90,0)');
+  gg.addColorStop(0, 'rgba(255,168,224,.85)');
+  gg.addColorStop(0.35, 'rgba(220,120,255,.28)');
+  gg.addColorStop(1, 'rgba(180,90,255,0)');
   gx.fillStyle = gg; gx.fillRect(0, 0, 256, 256);
   const gt = new THREE.CanvasTexture(gc); gt.colorSpace = THREE.SRGBColorSpace;
   const pool = new THREE.Mesh(
@@ -486,12 +508,12 @@ function makeGround() {
 makeGround();
 
 scene.add(new THREE.AmbientLight(0x5f79b5, 0.32));
-const keyLight = new THREE.PointLight(0xffd9a0, 1.35, 40, 2);
+const keyLight = new THREE.PointLight(0xff9fd8, 1.35, 40, 2);
 keyLight.position.set(0, 6, 4); scene.add(keyLight);
 const rimLight = new THREE.PointLight(0x66aaff, 0.6, 40, 2);
 rimLight.position.set(-6, 3, -6); scene.add(rimLight);
 /* 树脚的暖光：照亮雪人、礼物盒和下层枝条 */
-const baseLight = new THREE.PointLight(0xffcf96, 2.6, 18, 2);
+const baseLight = new THREE.PointLight(0xff86d8, 2.6, 18, 2);
 baseLight.position.set(0, 1.7, 0.4); scene.add(baseLight);
 
 /* --------------------- 树体：分层枝叶几何 --------------------- */
@@ -509,7 +531,7 @@ function layerInfo(L) {
 let foliageShader = null;
 function buildFoliage() {
   const pos = [], col = [], idx = [];
-  const cA = new THREE.Color(0x123f22), cB = new THREE.Color(0x0a2a17), cC = new THREE.Color(0x1a5730);
+  const cA = new THREE.Color(0x3d1350), cB = new THREE.Color(0x240a33), cC = new THREE.Color(0x57196d);
   const SEG = 42;
   let vbase = 0;
   for (let L = 0; L < LAYERS; L++) {
@@ -545,7 +567,7 @@ function buildFoliage() {
   const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({
     vertexColors: true, roughness: 0.9, metalness: 0.0, side: THREE.DoubleSide,
     flatShading: true, transparent: true, opacity: 0,
-    emissive: 0x0b2016, emissiveIntensity: 0.85
+    emissive: 0x2c0b3c, emissiveIntensity: 0.9
   }));
   fadeMats.push(m.material);
   /* 朝上的枝面渐渐挂上白雪 */
@@ -600,7 +622,7 @@ function buildSnowCaps() {
   g.setIndex(idx);
   g.computeVertexNormals();
   const mat = new THREE.MeshStandardMaterial({
-    color: 0xeef4ff, roughness: 0.72, metalness: 0.0, flatShading: true,
+    color: 0xf1e9ff, roughness: 0.72, metalness: 0.0, flatShading: true,
     side: THREE.DoubleSide, transparent: true, opacity: 0,
     emissive: 0x62759a, emissiveIntensity: 0.22
   });
@@ -639,9 +661,11 @@ void main(){
   p.y += sin(uTime * (0.7 + aSeed * 0.9) + aSeed * 40.0) * 0.055 * e;
   p.xz += vec2(sin(uTime * 0.45 + aSeed * 17.0), cos(uTime * 0.38 + aSeed * 23.0)) * 0.035 * e;
 
-  float tw = 0.5 + 0.5 * sin(uTime * (1.4 + aSeed * 4.2) + aSeed * 63.0);
+  float tw = 0.5 + 0.5 * sin(uTime * (1.6 + aSeed * 5.0) + aSeed * 63.0);
+  tw = pow(tw, 2.6);                                            // 多数时间暗，偶尔闪亮
+  float sparkle = pow(max(0.0, sin(uTime * (6.0 + aSeed * 9.0) + aSeed * 21.0)), 12.0);  // 高频爆闪
   float flight = 1.0 + (1.0 - e) * 1.6;
-  float base = (0.30 + 0.85 * tw) * flight * uOpacity;
+  float base = (0.10 + 0.92 * tw + 1.15 * sparkle) * flight * uOpacity;
   float chase = pow(max(0.0, sin(uTime * 1.7 - aIdx * 0.22)), 6.0);
   vTw = mix(base, (0.12 + 1.55 * chase) * uOpacity, uChase);
   vColor = aColor;
@@ -659,8 +683,8 @@ void main(){
   vec2 c = gl_PointCoord - 0.5;
   float d = length(c);
   if (d > 0.5) discard;
-  float a = pow(smoothstep(0.5, 0.0, d), 1.7);
-  vec3 col = vColor * uBright * (0.30 + vTw * 0.85);
+  float a = pow(smoothstep(0.5, 0.0, d), 2.3);
+  vec3 col = vColor * uBright * (0.24 + vTw * 0.95);
   gl_FragColor = vec4(col, a * clamp(vTw * 1.15, 0.0, 1.0));
 }`;
 
@@ -738,18 +762,18 @@ function farPoint(i) {
 }
 
 const sparkUni = {
-  uTime: { value: 0 }, uDur: { value: TRAVEL }, uSize: { value: 0.30 },
+  uTime: { value: 0 }, uDur: { value: TRAVEL }, uSize: { value: 0.26 },
   uPR: { value: renderer.getPixelRatio() }, uOpacity: { value: 0 },
-  uChase: { value: 0 }, uBright: { value: 0.80 }
+  uChase: { value: 0 }, uBright: { value: 0.62 }
 };
-const sparks = makePoints(N_SPARK, sparkUni, farPoint, () => (Math.random() < 0.42 ? treePoint(true) : treePoint(false)),
+const sparks = makePoints(N_SPARK, sparkUni, farPoint, () => (Math.random() < 0.46 ? treePoint(true) : treePoint(false)),
   () => PALETTE[(Math.random() * PALETTE.length) | 0], () => 0.35 + Math.random() * 0.9);
 treeGroup.add(sparks);
 
 const bulbUni = {
   uTime: { value: 0 }, uDur: { value: TRAVEL }, uSize: { value: 0.70 },
   uPR: { value: renderer.getPixelRatio() }, uOpacity: { value: 0 },
-  uChase: { value: 1 }, uBright: { value: 1.45 }
+  uChase: { value: 1 }, uBright: { value: 1.15 }
 };
 const bulbs = makePoints(N_BULB, bulbUni, farPoint, () => treePoint(true),
   () => [0xff3b52, 0xffc93c, 0x46ff9e, 0x54d8ff, 0xff5fd0, 0xffffff][(Math.random() * 6) | 0],
@@ -760,7 +784,7 @@ treeGroup.add(bulbs);
 const cometUni = {
   uTime: { value: 0 }, uDur: { value: TRAVEL }, uSize: { value: 0.45 },
   uPR: { value: renderer.getPixelRatio() }, uOpacity: { value: 0 },
-  uChase: { value: 0 }, uBright: { value: 1.30 }
+  uChase: { value: 0 }, uBright: { value: 1.05 }
 };
 const comet = makePoints(900, cometUni, farPoint, () => treePoint(true),
   () => [0xffe9a8, 0xffffff, 0xffd0f0][(Math.random() * 3) | 0], () => 0.5 + Math.random() * 0.7);
@@ -769,7 +793,7 @@ treeGroup.add(comet);
 /* --------------------- 彩灯球（实体感） --------------------- */
 const baubleGeo = new THREE.SphereGeometry(0.062, 10, 8);
 {
-  const BAUBLE_COLORS = [0xff3b52, 0xffc93c, 0x46ff9e, 0x54d8ff, 0xff5fd0, 0xffffff];
+  const BAUBLE_COLORS = [0xff6fb5, 0xffb3e6, 0xc77dff, 0xf4e8ff, 0xff4fd8, 0xffffff];
   const perColor = 28;
   BAUBLE_COLORS.forEach((hex, ci) => {
     const mat = new THREE.MeshBasicMaterial({
@@ -800,13 +824,29 @@ const baubleGeo = new THREE.SphereGeometry(0.062, 10, 8);
     pts.push(new THREE.Vector3(Math.cos(a) * r * 0.94, y - drop, Math.sin(a) * r * 0.94));
   }
   const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.5);
-  const tubeMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 1.7, 0.55), transparent: true, opacity: 0 });
+  const tubeMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.0, 1.15, 2.2), transparent: true, opacity: 0 });
   fadeMats.push(tubeMat);
   const tube = new THREE.Mesh(
-    new THREE.TubeGeometry(curve, count * 2, 0.026, 6, false),
+    new THREE.TubeGeometry(curve, count * 2, 0.024, 6, false),
     tubeMat
   );
   treeGroup.add(tube);
+
+  // 第二条反向螺旋，淡紫色，交织出双螺旋的光带
+  const pts2 = [];
+  for (let i = 0; i < count; i++) {
+    const t = i / (count - 1);
+    const L = t * (LAYERS - 1);
+    const { y, r, t: tt } = layerInfo(Math.min(LAYERS - 1, Math.floor(L)));
+    const a = t * turns * Math.PI * 2 + Math.PI;
+    const drop = (0.25 + 0.45 * (1 - tt)) * Math.min(1, r / 0.6) * 0.92;
+    pts2.push(new THREE.Vector3(Math.cos(a) * r * 0.9, y - drop + 0.06, Math.sin(a) * r * 0.9));
+  }
+  const curve2 = new THREE.CatmullRomCurve3(pts2, false, 'catmullrom', 0.5);
+  const tubeMat2 = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.0, 3.0), transparent: true, opacity: 0 });
+  fadeMats.push(tubeMat2);
+  const tube2 = new THREE.Mesh(new THREE.TubeGeometry(curve2, count * 2, 0.016, 6, false), tubeMat2);
+  treeGroup.add(tube2);
 }
 
 /* --------------------- 树顶星星 --------------------- */
@@ -821,7 +861,7 @@ const starShape = new THREE.Shape();
   }
   starShape.closePath();
 }
-const starMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 2.3, 0.9), transparent: true, opacity: 0 });
+const starMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.0, 2.1, 1.5), transparent: true, opacity: 0 });
 const starMesh = new THREE.Mesh(
   new THREE.ExtrudeGeometry(starShape, { depth: 0.14, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 2 }),
   starMat
@@ -853,9 +893,9 @@ const warmTex = (() => {
   const c = document.createElement('canvas'); c.width = c.height = 128;
   const ctx = c.getContext('2d');
   const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-  g.addColorStop(0, 'rgba(255,226,168,1)');
-  g.addColorStop(0.28, 'rgba(255,190,110,.5)');
-  g.addColorStop(1, 'rgba(255,170,80,0)');
+  g.addColorStop(0, 'rgba(255,214,244,1)');
+  g.addColorStop(0.28, 'rgba(230,150,255,.5)');
+  g.addColorStop(1, 'rgba(190,110,255,0)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 })();
@@ -976,13 +1016,13 @@ function makeGift(size, boxColor, ribbonColor, x, y, z, rotY) {
 function buildGifts() {
   const R = [0xffffff, 0xffd76e, 0xffffff, 0xffffff, 0xffffff];
   const gifts = [
-    [0.80, 0xb7243c, 0xf3d071, -2.55, 0, 2.75, 0.35],
-    [0.62, 0x1f6f4a, 0xe8eef8, -1.85, 0, 3.35, -0.5],
-    [0.52, 0x2b5fa8, 0xffd76e, -3.15, 0, 1.55, 0.9],
-    [0.46, 0xd9902f, 0x8c2f2f, 2.85, 0, 2.95, 0.2],
-    [0.58, 0x7a3ea8, 0xf0f4ff, 3.25, 0, 1.85, -0.7],
-    [0.40, 0x2f8f7a, 0xffd76e, -2.15, 0.69, 2.85, 0.6],
-    [0.36, 0xd94f6a, 0xfff0c8, 2.55, 0.50, 2.55, 1.1]
+    [0.80, 0xd9409a, 0xffe6f7, -2.55, 0, 2.75, 0.35],
+    [0.62, 0x7b3fd0, 0xf4e6ff, -1.85, 0, 3.35, -0.5],
+    [0.52, 0xb04ad8, 0xffe9b8, -3.15, 0, 1.55, 0.9],
+    [0.46, 0xf07ab0, 0xfff0fb, 2.85, 0, 2.95, 0.2],
+    [0.58, 0x5c46c9, 0xf7ecff, 3.25, 0, 1.85, -0.7],
+    [0.40, 0xff9ed0, 0xfff4c8, -2.15, 0.69, 2.85, 0.6],
+    [0.36, 0xe85fd0, 0xfff0fb, 2.55, 0.50, 2.55, 1.1]
   ];
   gifts.forEach(g => makeGift(g[0], g[1], g[2], g[3], g[4], g[5], g[6]));
 }
@@ -1071,7 +1111,7 @@ function buildCabin(angleDeg, radius, scale) {
   g.add(sc1, sc2);
 
   // 窗（暖黄，不受雾影响，远看像雾里的灯火）
-  const winMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.5, 1.55, 0.62), fog: false });
+  const winMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.75, 1.05), fog: false });
   const win1 = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.66), winMat);
   win1.position.set(-0.62, 1.34, 1.16);
   const win2 = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.66), winMat);
@@ -1097,7 +1137,7 @@ function buildCabin(angleDeg, radius, scale) {
   g.add(halo2);
 
   // 屋内透出的灯光
-  const lamp = new THREE.PointLight(0xffc070, 2.6, 16, 2);
+  const lamp = new THREE.PointLight(0xffb890, 2.4, 16, 2);
   lamp.position.set(0.02, 1.5, 1.6);
   g.add(lamp);
 
@@ -1641,8 +1681,8 @@ function animate() {
     snowmanArmR.rotation.z = -0.95 + raise;
   }
 
-  // 树体随粒子聚拢逐渐显现
-  const structP = Math.min(1, Math.max(0, (t - 2.2) / 3.6));
+  // 树体随粒子聚拢逐渐显现（半透，让闪粉成为主角）
+  const structP = Math.min(1, Math.max(0, (t - 2.2) / 3.6)) * 0.48;
   const starP = Math.min(1, Math.max(0, (t - 5.4) / 1.8));
   for (let i = 0; i < fadeMats.length; i++) fadeMats[i].opacity = structP;
   starMat.opacity = starP;
